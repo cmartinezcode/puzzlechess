@@ -11,12 +11,17 @@
   <img src="docs/screenshot-home.png" alt="Pantalla de inicio" width="560">
 </p>
 
+<p align="center">
+  <img src="docs/screenshot-mates.png" alt="Sección de mates en 2, 3 y 4" width="760">
+</p>
+
 ## Características
 
 - **30.000 puzzles curados** de la base de datos pública de Lichess, más **366 puzzles diarios**.
 - **100 % offline** tras la primera carga: la app, los 60 bloques de puzzles y los temas quedan en la caché del service worker.
 - **Rating adaptativo estilo Elo** (K = 32/24/16) que selecciona puzzles cerca de tu nivel.
 - **64 temas tácticos**: mates, clavadas, horquillas, finales, sacrificios, etc.
+- **Sección propia de mates en 2, 3 y 4** con acceso directo desde Temas y contador de puzzles por profundidad.
 - **Seis formas de entrenar**:
   - Entrenamiento adaptativo.
   - Temas concretos.
@@ -25,6 +30,7 @@
   - **Rush 3 / 5 minutos** con tres vidas.
   - **Racha**: un solo fallo termina la partida.
 - **Pistas en tres pasos** (pieza → casilla → jugada completa). Usar pistas reduce a la mitad la puntuación de rating de ese puzzle.
+- **Resultado junto al tablero**: al resolver o fallar, la tarjeta con «Siguiente puzzle» aparece justo debajo de Pista / Solución / Girar, sin tener que bajar por la página.
 - **Análisis bajo demanda con Stockfish 19** (WASM, profundidad 14). El motor solo se descarga la primera vez que lo pides y luego queda cacheado.
 - **Progreso 100 % local** en IndexedDB, con exportación e importación en JSON.
 - **PWA instalable** en Android, iOS y escritorio; interfaz móvil primero, temas claro/oscuro, cuatro paletas de tablero, sonido y vibración opcionales.

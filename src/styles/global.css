@@ -1106,6 +1106,129 @@ ol {
    Temas
    -------------------------------------------------------------------------- */
 
+.mate-spotlight {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--accent-soft), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.mate-spotlight-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mate-spotlight-head h2 {
+  font-size: 1.15rem;
+}
+
+.mate-spotlight-head p {
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+}
+
+.mate-spotlight-head .eyebrow {
+  margin-bottom: 0.25rem;
+}
+
+.mate-spotlight-head .btn {
+  flex-shrink: 0;
+}
+
+.mate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.mate-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 154px;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mate-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.mate-card__glyph {
+  position: absolute;
+  right: 0.35rem;
+  bottom: -1.15rem;
+  color: var(--accent);
+  font-size: 5.5rem;
+  line-height: 1;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.mate-card__kicker {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mate-card__number {
+  color: var(--accent);
+  font-size: 2.6rem;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mate-card__text {
+  margin-top: 0.45rem;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.mate-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.mate-card__foot svg {
+  color: var(--muted);
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.mate-card:hover .mate-card__foot svg {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
 .search-box {
   display: flex;
   align-items: center;
@@ -1817,11 +1940,36 @@ ol {
 }
 
 .board-column > .board-controls,
+.board-column > .result-card,
 .board-column > .message-bar,
 .board-column > .board-caption {
   width: 100%;
   max-width: 620px;
   margin-inline: auto;
+}
+
+.board-column > .result-card {
+  margin-top: 0.8rem;
+  animation: result-in 0.22s ease both;
+}
+
+.board-column > .result-card .solution-box {
+  margin-top: 0.8rem;
+}
+
+.board-column > .result-card .result-actions .btn-primary {
+  min-width: 210px;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .board-controls {
@@ -2762,6 +2910,27 @@ a.chip:hover {
 
   .mode-grid {
     grid-template-columns: 1fr;
+  }
+
+  .mate-spotlight {
+    padding: 1rem;
+  }
+
+  .mate-spotlight-head {
+    flex-direction: column;
+  }
+
+  .mate-spotlight-head .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mate-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mate-card {
+    min-height: auto;
   }
 
   .theme-group {

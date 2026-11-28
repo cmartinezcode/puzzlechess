@@ -864,17 +864,75 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
             </button>
           </div>
 
-          {message && (
-            <div
-              className={`message-bar${
-                status === 'solved'
-                  ? ' is-success'
-                  : status === 'failed' || status === 'error'
-                    ? ' is-error'
-                    : ''
-              }`}
-              role="status"
-            >
+          {(status === 'solved' || status === 'failed') && (
+            <div className={`panel-card result-card ${status === 'solved' ? 'is-success' : 'is-fail'}`}>
+              <div className="result-head">
+                <span className="result-icon">
+                  <Icon name={status === 'solved' ? 'check' : 'x'} size={22} />
+                </span>
+                <div>
+                  <h3>{status === 'solved' ? '¡Resuelto!' : 'No resuelto'}</h3>
+                  <p className="muted">
+                    {status === 'solved'
+                      ? hints > 0
+                        ? 'Buen trabajo, aunque usaste pistas.'
+                        : 'Solución perfecta.'
+                      : 'Revisa la solución y vuelve a intentarlo.'}
+                  </p>
+                </div>
+                {showRatedDelta && result && (
+                  <span
+                    className={`delta ${result.after > result.before ? 'is-up' : 'is-down'}`}
+                  >
+                    {formatRatingDelta(result.before, result.after)}
+                  </span>
+                )}
+              </div>
+
+              <div className="result-stats">
+                <span>
+                  <Icon name="clock" size={16} /> {formatDuration(timeMs)}
+                </span>
+                <span>
+                  <Icon name="bulb" size={16} /> {hints} pista{hints === 1 ? '' : 's'}
+                </span>
+                <span>
+                  <Icon name="target" size={16} /> {mistakes} fallo{mistakes === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              <div className="result-actions">
+                {mode === 'daily' ? (
+                  <>
+                    <a className="btn btn-primary" href="#/train">
+                      Entrenar ahora
+                      <Icon name="arrowRight" size={18} />
+                    </a>
+                    <a className="btn btn-ghost" href="#/">
+                      Inicio
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-primary" onClick={() => void loadPuzzle()}>
+                      Siguiente puzzle
+                      <Icon name="arrowRight" size={18} />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {solutionText && (
+                <div className="solution-box">
+                  <span className="solution-label">Solución</span>
+                  <strong>{solutionText}</strong>
+                </div>
+              )}
+            </div>
+          )}
+
+          {message && status === 'playing' && (
+            <div className="message-bar" role="status">
               {message}
             </div>
           )}
@@ -973,72 +1031,6 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
                   ? `Tema principal: ${themeLabel(primaryTheme(puzzle?.themes ?? []) ?? '')}.`
                   : 'Arrastra o toca una pieza para mover.'}
               </p>
-            </div>
-          )}
-
-          {(status === 'solved' || status === 'failed') && (
-            <div className={`panel-card result-card ${status === 'solved' ? 'is-success' : 'is-fail'}`}>
-              <div className="result-head">
-                <span className="result-icon">
-                  <Icon name={status === 'solved' ? 'check' : 'x'} size={22} />
-                </span>
-                <div>
-                  <h3>{status === 'solved' ? '¡Resuelto!' : 'No resuelto'}</h3>
-                  <p className="muted">
-                    {status === 'solved'
-                      ? hints > 0
-                        ? 'Buen trabajo, aunque usaste pistas.'
-                        : 'Solución perfecta.'
-                      : 'Revisa la solución y vuelve a intentarlo.'}
-                  </p>
-                </div>
-                {showRatedDelta && result && (
-                  <span
-                    className={`delta ${result.after > result.before ? 'is-up' : 'is-down'}`}
-                  >
-                    {formatRatingDelta(result.before, result.after)}
-                  </span>
-                )}
-              </div>
-
-              <div className="result-stats">
-                <span>
-                  <Icon name="clock" size={16} /> {formatDuration(timeMs)}
-                </span>
-                <span>
-                  <Icon name="bulb" size={16} /> {hints} pista{hints === 1 ? '' : 's'}
-                </span>
-                <span>
-                  <Icon name="target" size={16} /> {mistakes} fallo{mistakes === 1 ? '' : 's'}
-                </span>
-              </div>
-
-              {solutionText && (
-                <div className="solution-box">
-                  <span className="solution-label">Solución</span>
-                  <strong>{solutionText}</strong>
-                </div>
-              )}
-
-              <div className="result-actions">
-                {mode === 'daily' ? (
-                  <>
-                    <a className="btn btn-primary" href="#/train">
-                      Entrenar ahora
-                    </a>
-                    <a className="btn btn-ghost" href="#/">
-                      Inicio
-                    </a>
-                  </>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-primary" onClick={() => void loadPuzzle()}>
-                      Siguiente puzzle
-                      <Icon name="arrowRight" size={18} />
-                    </button>
-                  </>
-                )}
-              </div>
             </div>
           )}
 
