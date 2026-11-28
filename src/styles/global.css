@@ -1961,19 +1961,6 @@ ol {
   margin-top: 0.8rem;
 }
 
-.result-next-bar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  width: 100%;
-  max-width: 620px;
-  margin: 0.8rem auto 0;
-}
-
-.result-next-bar .btn-primary {
-  min-width: 210px;
-}
-
 @keyframes result-in {
   from {
     opacity: 0;
@@ -2991,18 +2978,6 @@ a.chip:hover {
   }
 
   .train-head .head-hud {
-    display: none;
-  }
-
-  .result-next-bar .btn {
-    flex: 1;
-  }
-
-  .result-next-bar .btn-primary {
-    min-width: 0;
-  }
-
-  .next-word {
     display: none;
   }
 
