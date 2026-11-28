@@ -31,7 +31,7 @@
   - **Rush 3 / 5 minutos** con tres vidas.
   - **Racha**: un solo fallo termina la partida.
 - **Pistas en tres pasos** (pieza → casilla → jugada completa). Usar pistas reduce a la mitad la puntuación de rating de ese puzzle.
-- **Resultado arriba, junto a los controles**: Pista / Solución / Girar están encima del tablero y, al resolver o fallar, la tarjeta con «Siguiente puzzle» aparece justo debajo de ellos, antes del tablero y sin tener que bajar por la página.
+- **Siguiente puzzle siempre a mano**: Pista / Solución / Girar están encima del tablero y, al resolver o fallar, el botón «Siguiente puzzle» aparece justo debajo de ellos. La tarjeta con «¡Resuelto!», estadísticas y solución queda debajo del tablero.
 - **Análisis bajo demanda con Stockfish 19** (WASM, profundidad 14). El motor solo se descarga la primera vez que lo pides y luego queda cacheado.
 - **Progreso 100 % local** en IndexedDB, con exportación e importación en JSON.
 - **PWA instalable** en Android, iOS y escritorio; interfaz móvil primero, temas claro/oscuro, cuatro paletas de tablero, sonido y vibración opcionales.
