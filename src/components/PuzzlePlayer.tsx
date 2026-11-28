@@ -928,6 +928,25 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
                   <strong>{solutionText}</strong>
                 </div>
               )}
+
+              <div className="result-actions">
+                {mode === 'daily' ? (
+                  <>
+                    <a className="btn btn-primary" href="#/train">
+                      Entrenar ahora
+                      <Icon name="arrowRight" size={18} />
+                    </a>
+                    <a className="btn btn-ghost" href="#/">
+                      Inicio
+                    </a>
+                  </>
+                ) : (
+                  <button type="button" className="btn btn-primary" onClick={() => void loadPuzzle()}>
+                    Siguiente puzzle
+                    <Icon name="arrowRight" size={18} />
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
