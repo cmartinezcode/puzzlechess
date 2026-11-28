@@ -8,7 +8,8 @@
 
 <p align="center">
   <img src="docs/screenshot-mobile.png" alt="Entrenamiento de puzzles en móvil" width="300">
-  <img src="docs/screenshot-home.png" alt="Pantalla de inicio" width="560">
+  <img src="docs/screenshot-result-mobile.png" alt="Resultado con Siguiente puzzle junto al tablero" width="300">
+  <img src="docs/screenshot-home.png" alt="Pantalla de inicio" width="480">
 </p>
 
 <p align="center">
@@ -30,7 +31,7 @@
   - **Rush 3 / 5 minutos** con tres vidas.
   - **Racha**: un solo fallo termina la partida.
 - **Pistas en tres pasos** (pieza → casilla → jugada completa). Usar pistas reduce a la mitad la puntuación de rating de ese puzzle.
-- **Resultado junto al tablero**: al resolver o fallar, la tarjeta con «Siguiente puzzle» aparece justo debajo de Pista / Solución / Girar, sin tener que bajar por la página.
+- **Resultado arriba, junto a los controles**: Pista / Solución / Girar están encima del tablero y, al resolver o fallar, la tarjeta con «Siguiente puzzle» aparece justo debajo de ellos, antes del tablero y sin tener que bajar por la página.
 - **Análisis bajo demanda con Stockfish 19** (WASM, profundidad 14). El motor solo se descarga la primera vez que lo pides y luego queda cacheado.
 - **Progreso 100 % local** en IndexedDB, con exportación e importación en JSON.
 - **PWA instalable** en Android, iOS y escritorio; interfaz móvil primero, temas claro/oscuro, cuatro paletas de tablero, sonido y vibración opcionales.
