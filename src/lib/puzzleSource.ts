@@ -2,10 +2,23 @@ import { dayNumber } from './storage'
 import type { ChunkMeta, DataIndex, PackedPuzzle, Puzzle, PuzzleSelection } from './types'
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data/`
+const CHUNK_CACHE_LIMIT = 8
+const TARGET_CANDIDATES = 12
+const MAX_CHUNKS = 6
 
 let indexPromise: Promise<DataIndex> | null = null
 const chunkCache = new Map<string, Puzzle[]>()
 let dailyPromise: Promise<Puzzle[]> | null = null
+
+function rememberChunk(file: string, puzzles: Puzzle[]): void {
+  chunkCache.delete(file)
+  chunkCache.set(file, puzzles)
+  while (chunkCache.size > CHUNK_CACHE_LIMIT) {
+    const oldest = chunkCache.keys().next().value
+    if (!oldest) break
+    chunkCache.delete(oldest)
+  }
+}
 
 export function getDataIndex(): Promise<DataIndex> {
   if (!indexPromise) {
@@ -42,12 +55,15 @@ function unpackPuzzle(packed: PackedPuzzle, themeNames: string[]): Puzzle {
 
 async function loadChunk(chunk: ChunkMeta, index: DataIndex): Promise<Puzzle[]> {
   const cached = chunkCache.get(chunk.file)
-  if (cached) return cached
+  if (cached) {
+    rememberChunk(chunk.file, cached)
+    return cached
+  }
   const response = await fetch(`${DATA_BASE}${chunk.file}`)
   if (!response.ok) throw new Error(`No se pudo cargar el bloque ${chunk.file}`)
   const packed = (await response.json()) as PackedPuzzle[]
   const puzzles = packed.map((entry) => unpackPuzzle(entry, index.themes))
-  chunkCache.set(chunk.file, puzzles)
+  rememberChunk(chunk.file, puzzles)
   return puzzles
 }
 
@@ -111,27 +127,34 @@ export async function pickPuzzle(selection: PuzzleSelection): Promise<Puzzle | n
     for (const chunk of chunks) {
       if (loaded.has(chunk.file)) continue
       loaded.add(chunk.file)
-      const puzzles = await loadChunk(chunk, index)
+      let puzzles: Puzzle[]
+      try {
+        puzzles = await loadChunk(chunk, index)
+      } catch {
+        // Si un bloque no está disponible (por ejemplo, sin conexión y sin
+        // caché), probamos con el siguiente en vez de romper la selección.
+        continue
+      }
       for (const puzzle of puzzles) {
         if (seen.has(puzzle.id) || excluded.has(puzzle.id)) continue
         if (selection.theme && !puzzle.themes.includes(selection.theme)) continue
         if (strictRating && Math.abs(puzzle.rating - selection.rating) > 220) continue
         candidates.push(puzzle)
       }
-      if (candidates.length >= 30 || loaded.size >= 10) return
+      if (candidates.length >= TARGET_CANDIDATES || loaded.size >= MAX_CHUNKS) return
     }
   }
 
   for (const band of bands) {
     await collect(band, true)
-    if (candidates.length >= 12 || loaded.size >= 10) break
+    if (candidates.length >= TARGET_CANDIDATES || loaded.size >= MAX_CHUNKS) break
   }
 
   if (candidates.length === 0) {
     // Nothing unseen nearby: widen to the whole collection.
     for (const band of bands) {
       await collect(band, false)
-      if (candidates.length >= 12) break
+      if (candidates.length >= TARGET_CANDIDATES) break
     }
   }
 
@@ -140,15 +163,20 @@ export async function pickPuzzle(selection: PuzzleSelection): Promise<Puzzle | n
     // puzzles, but avoid the most recent ones.
     for (const band of bands) {
       for (const chunk of shuffle(band.chunks.filter((entry) => hasTheme(entry, themeMask)))) {
-        const puzzles = await loadChunk(chunk, index)
+        let puzzles: Puzzle[]
+        try {
+          puzzles = await loadChunk(chunk, index)
+        } catch {
+          continue
+        }
         for (const puzzle of puzzles) {
           if (excluded.has(puzzle.id)) continue
           if (selection.theme && !puzzle.themes.includes(selection.theme)) continue
           candidates.push(puzzle)
         }
-        if (candidates.length >= 12) break
+        if (candidates.length >= TARGET_CANDIDATES) break
       }
-      if (candidates.length >= 12) break
+      if (candidates.length >= TARGET_CANDIDATES) break
     }
   }
 

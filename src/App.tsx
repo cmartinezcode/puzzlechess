@@ -1,16 +1,27 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Shell } from './components/Shell'
 import { Logo } from './components/Logo'
 import { Icon } from './components/Icon'
 import { Onboarding } from './pages/Onboarding'
 import { HomePage } from './pages/HomePage'
-import { TrainPage } from './pages/TrainPage'
-import { ThemesPage } from './pages/ThemesPage'
-import { StatsPage } from './pages/StatsPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { useAppStore } from './store/useAppStore'
 import { routeKey, useRoute } from './lib/router'
 import type { Route } from './lib/router'
+
+// El entrenamiento arrastra Chessground y chess.js. Cargarlo bajo demanda deja
+// el arranque de Inicio mucho más ligero.
+const TrainPage = lazy(() =>
+  import('./pages/TrainPage').then((module) => ({ default: module.TrainPage })),
+)
+const ThemesPage = lazy(() =>
+  import('./pages/ThemesPage').then((module) => ({ default: module.ThemesPage })),
+)
+const StatsPage = lazy(() =>
+  import('./pages/StatsPage').then((module) => ({ default: module.StatsPage })),
+)
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+)
 
 function Splash() {
   return (
@@ -18,6 +29,15 @@ function Splash() {
       <Logo />
       <span className="spinner" />
       <p className="muted">Cargando tus puzzles…</p>
+    </div>
+  )
+}
+
+function PageLoading() {
+  return (
+    <div className="route-loading">
+      <span className="spinner" />
+      <p className="muted">Cargando…</p>
     </div>
   )
 }
@@ -110,6 +130,26 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [routeKey(route)])
 
+  useEffect(() => {
+    if (!hydrated || !progress.onboarded) return
+    const prefetchTrain = () => {
+      void import('./pages/TrainPage')
+    }
+    let idleId: number | undefined
+    let timeoutId: number | undefined
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(prefetchTrain, { timeout: 2500 })
+    } else {
+      timeoutId = window.setTimeout(prefetchTrain, 1500)
+    }
+    return () => {
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+    }
+  }, [hydrated, progress.onboarded])
+
   if (!hydrated) return <Splash />
   if (dataError && !index) {
     return <DataError message={dataError} onRetry={() => void retryData()} />
@@ -118,9 +158,11 @@ export default function App() {
 
   return (
     <Shell route={route}>
-      <div key={routeKey(route)} className="route-view">
-        {renderPage(route)}
-      </div>
+      <Suspense fallback={<PageLoading />}>
+        <div key={routeKey(route)} className="route-view">
+          {renderPage(route)}
+        </div>
+      </Suspense>
     </Shell>
   )
 }

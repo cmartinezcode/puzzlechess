@@ -19,7 +19,8 @@
 ## Características
 
 - **30.000 puzzles curados** de la base de datos pública de Lichess, más **366 puzzles diarios**.
-- **100 % offline** tras la primera carga: la app, los 60 bloques de puzzles y los temas quedan en la caché del service worker.
+- **100 % offline** tras completar la descarga en segundo plano: la app, los 60 bloques de puzzles y los temas quedan en la caché del service worker.
+- **Arranque ligero**: Inicio no descarga el tablero, Chessground ni chess.js; el módulo de entrenamiento se carga bajo demanda y se prefetcha cuando la app está inactiva.
 - **Rating adaptativo estilo Elo** (K = 32/24/16) que selecciona puzzles cerca de tu nivel.
 - **64 temas tácticos**: mates, clavadas, horquillas, finales, sacrificios, etc.
 - **Sección propia de mates en 2, 3 y 4** con acceso directo desde Temas y contador de puzzles por profundidad.
@@ -161,7 +162,35 @@ FULL_DATA_CHECK=1 npm test
 
 El enrutado de la app es por hash (`#/train`, `#/themes`…), así que no hacen falta rewrites del servidor. Cualquier hosting estático con HTTPS sirve: ejecuta `npm run build` y publica `dist/`.
 
-> La primera visita descarga ~3,8 MB (app + puzzles). Stockfish (~1,8 MB) solo se descarga al pedir el primer análisis y después queda en caché.
+El archivo `public/_headers` define caché inmutable para los assets con hash y `no-cache` para `index.html` y `sw.js` en Cloudflare Pages.
+
+> La primera visita descarga la app y, tras la carga, el service worker precarga la biblioteca en segundo plano. Son ~3,7 MB en caché (~1,4 MB comprimidos con Brotli/gzip). Stockfish (~1,8 MB) solo se descarga al pedir el primer análisis y después queda en caché.
+
+## Instalar en Android (PWA)
+
+No hace falta APK ni Play Store. La app cumple los requisitos de instalación de Chrome: HTTPS, manifiesto, iconos de 192/512 px, icono maskable, `display: standalone` y service worker.
+
+1. Despliega `dist/` en Cloudflare Pages o cualquier hosting HTTPS.
+2. Abre la URL en **Chrome para Android**.
+3. Toca el menú **⋮ → Instalar aplicación** (también puede aparecer un aviso de instalación).
+4. Abre PuzzleChess desde el cajón de apps. Se ejecuta a pantalla completa, sin la barra del navegador.
+5. Espera a que termine la descarga de la biblioteca y prueba a resolver un puzzle en modo avión.
+
+En **Ajustes → Instalar PuzzleChess** aparece un botón cuando Chrome ofrece la instalación. Si no aparece, usa el menú de Chrome; en iPhone el camino es **Compartir → Añadir a pantalla de inicio**.
+
+### Probar en tu Android sin desplegar
+
+El service worker y la instalación solo funcionan en HTTPS o en `localhost`; abrir `http://192.168.x.x:4173` desde el móvil no basta.
+
+```bash
+npm run build
+npm run preview -- --host 0.0.0.0 --port 4173
+
+# Con el móvil conectado por USB y depuración USB activada:
+adb reverse tcp:4173 tcp:4173
+```
+
+Abre `http://localhost:4173` en el móvil. También puedes usar un túnel HTTPS (Cloudflare Tunnel, ngrok) o desplegar directamente.
 
 ## Estructura
 

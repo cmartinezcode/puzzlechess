@@ -1,19 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { useAppStore } from '../store/useAppStore'
 import { BOARD_THEMES } from '../lib/boardThemes'
+import {
+  canInstall,
+  getInstallVersion,
+  isStandalone,
+  promptInstall,
+  subscribeInstallPrompt,
+  wasInstalled,
+} from '../lib/installPrompt'
 import {
   exportProgress,
   importProgress,
   todayKey,
 } from '../lib/storage'
 import type { BoardTheme, ColorTheme } from '../lib/types'
-
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
 
 function Toggle({
   checked,
@@ -54,24 +57,26 @@ export function SettingsPage() {
   const index = useAppStore((state) => state.index)
   const resetProgress = useAppStore((state) => state.resetProgress)
   const importProgressData = useAppStore((state) => state.importProgressData)
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  useSyncExternalStore(subscribeInstallPrompt, getInstallVersion, getInstallVersion)
+  const installAvailable = canInstall()
+  const installed = wasInstalled() || isStandalone()
+  const [installMessage, setInstallMessage] = useState('')
   const [importMessage, setImportMessage] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    const handler = (event: Event) => {
-      event.preventDefault()
-      setInstallPrompt(event as InstallPromptEvent)
-    }
-    window.addEventListener('beforeinstallprompt', handler)
-    return () => window.removeEventListener('beforeinstallprompt', handler)
-  }, [])
-
   const install = async () => {
-    if (!installPrompt) return
-    await installPrompt.prompt()
-    const choice = await installPrompt.userChoice
-    if (choice.outcome === 'accepted') setInstallPrompt(null)
+    const outcome = await promptInstall()
+    if (outcome === 'accepted') {
+      setInstallMessage('PuzzleChess se está instalando en tu dispositivo.')
+    } else if (outcome === 'dismissed') {
+      setInstallMessage(
+        'Instalación cancelada. Puedes intentarlo de nuevo desde el menú de Chrome.',
+      )
+    } else {
+      setInstallMessage(
+        'Chrome no ofrece la instalación en este momento. Usa el menú ⋮ → Instalar aplicación.',
+      )
+    }
   }
 
   const handleExport = () => {
@@ -280,18 +285,29 @@ export function SettingsPage() {
             <div>
               <strong>Instalar PuzzleChess</strong>
               <p className="muted small">
-                {installPrompt
-                  ? 'Añádela a tu pantalla de inicio y úsala sin conexión.'
-                  : 'En Chrome/Edge usa el botón de instalar. En iPhone: Compartir → Añadir a pantalla de inicio.'}
+                {installed
+                  ? 'La app ya está instalada en este dispositivo.'
+                  : installAvailable
+                    ? 'Añádela a tu pantalla de inicio y úsala sin conexión.'
+                    : 'En Chrome para Android: menú ⋮ → Instalar aplicación. En iPhone: Compartir → Añadir a pantalla de inicio.'}
               </p>
             </div>
-            {installPrompt && (
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => void install()}>
+            {installed ? (
+              <span className="pill">
+                <Icon name="check" size={14} /> Instalada
+              </span>
+            ) : installAvailable ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => void install()}
+              >
                 <Icon name="download" size={16} />
                 Instalar
               </button>
-            )}
+            ) : null}
           </div>
+          {installMessage && <p className="form-note">{installMessage}</p>}
           <div className="setting-row">
             <div>
               <strong>Biblioteca</strong>

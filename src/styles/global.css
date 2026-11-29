@@ -687,6 +687,15 @@ ol {
   animation: route-in 0.28s ease both;
 }
 
+.route-loading {
+  display: flex;
+  min-height: 50vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 @keyframes route-in {
   from {
     opacity: 0;
@@ -2854,6 +2863,18 @@ a.chip:hover {
 
   .theme-group-count {
     display: none;
+  }
+
+  /* El blur y el fondo fijo son caros en Android de gama baja al hacer scroll. */
+  body {
+    background-attachment: scroll;
+  }
+
+  .mobile-header,
+  .bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--bg);
   }
 }
 

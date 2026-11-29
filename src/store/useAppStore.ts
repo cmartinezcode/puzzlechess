@@ -43,22 +43,24 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   init: async () => {
     if (get().hydrated) return
-    const stored = await loadProgress().catch(() => null)
-    let index: DataIndex | null = null
-    let dataError: string | null = null
-    try {
-      index = await getDataIndex()
-    } catch (error) {
-      dataError =
-        error instanceof Error
-          ? error.message
-          : 'No se pudieron cargar los puzzles. Revisa tu conexión.'
-    }
+    // IndexedDB y el índice se necesitan para arrancar, pero son independientes:
+    // pedirlos en paralelo ahorra un viaje de red en la primera visita.
+    const storedPromise = loadProgress().catch(() => null)
+    const indexPromise = getDataIndex()
+      .then((value) => ({ value, error: null as string | null }))
+      .catch((error: unknown) => ({
+        value: null,
+        error:
+          error instanceof Error
+            ? error.message
+            : 'No se pudieron cargar los puzzles. Revisa tu conexión.',
+      }))
+    const [stored, indexResult] = await Promise.all([storedPromise, indexPromise])
     set({
       hydrated: true,
       progress: stored ?? createDefaultProgress(),
-      index,
-      dataError,
+      index: indexResult.value,
+      dataError: indexResult.error,
     })
   },
 

@@ -72,6 +72,64 @@ function evalLabel(analysis: EngineAnalysis): string {
   return '—'
 }
 
+/**
+ * El reloj de Rush vive en su propio componente para que el intervalo de
+ * 250 ms no vuelva a renderizar el tablero ni el resto de la pantalla.
+ */
+function RushBar({
+  endsAt,
+  minutes,
+  score,
+  strikes,
+  onExpire,
+}: {
+  endsAt: number
+  minutes: 3 | 5
+  score: number
+  strikes: number
+  onExpire: () => void
+}) {
+  const [now, setNow] = useState(() => Date.now())
+  const expiredRef = useRef(false)
+
+  useEffect(() => {
+    setNow(Date.now())
+    const id = window.setInterval(() => setNow(Date.now()), 250)
+    return () => window.clearInterval(id)
+  }, [endsAt])
+
+  const remaining = Math.max(0, endsAt - now)
+
+  useEffect(() => {
+    if (remaining > 0 || expiredRef.current) return
+    expiredRef.current = true
+    onExpire()
+  }, [onExpire, remaining])
+
+  return (
+    <div className="rush-bar">
+      <div className="rush-bar__row">
+        <span className="rush-timer">
+          <Icon name="clock" size={18} />
+          {formatTime(remaining)}
+        </span>
+        <span className="rush-score">
+          <Icon name="zap" size={18} />
+          {score}
+        </span>
+        <span className="rush-strikes" aria-label={`${strikes} de 3 fallos`}>
+          {[0, 1, 2].map((index) => (
+            <span key={index} className={`strike${index < strikes ? ' is-lost' : ''}`} />
+          ))}
+        </span>
+      </div>
+      <div className="rush-progress">
+        <span style={{ width: `${(remaining / (minutes * 60_000)) * 100}%` }} />
+      </div>
+    </div>
+  )
+}
+
 export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
   const settings = useAppStore((state) => state.settings)
   const progress = useAppStore((state) => state.progress)
@@ -105,7 +163,6 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
   const [strikes, setStrikes] = useState(0)
   const [rushEndsAt, setRushEndsAt] = useState<number | null>(null)
   const [rushEndReason, setRushEndReason] = useState<'time' | 'strikes'>('time')
-  const [now, setNow] = useState(() => Date.now())
   const [streakScore, setStreakScore] = useState(0)
   const [analysis, setAnalysis] = useState<EngineAnalysis | null>(null)
   const [analysisError, setAnalysisError] = useState('')
@@ -567,7 +624,6 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
       const end = Date.now() + rushMinutes * 60_000
       rushEndsAtRef.current = end
       setRushEndsAt(end)
-      setNow(Date.now())
     }
     if (mode === 'streak') {
       streakScoreRef.current = 0
@@ -597,7 +653,6 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
     const end = Date.now() + rushMinutes * 60_000
     rushEndsAtRef.current = end
     setRushEndsAt(end)
-    setNow(Date.now())
     rushEndedRef.current = false
     rushScoreRef.current = 0
     setRushScore(0)
@@ -620,27 +675,6 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
       clearReplyTimer()
     }
   }, [clearNextTimer, clearReplyTimer, loadPuzzle])
-
-  useEffect(() => {
-    if (mode !== 'rush' || !rushEndsAt) return
-    const id = window.setInterval(() => setNow(Date.now()), 250)
-    return () => window.clearInterval(id)
-  }, [mode, rushEndsAt])
-
-  const remaining =
-    status === 'finished'
-      ? 0
-      : rushEndsAt
-        ? Math.max(0, rushEndsAt - now)
-        : rushMinutes
-          ? rushMinutes * 60_000
-          : 0
-
-  useEffect(() => {
-    if (mode === 'rush' && rushEndsAt && remaining <= 0 && status === 'playing') {
-      finishRush()
-    }
-  }, [finishRush, mode, remaining, rushEndsAt, status])
 
   const isPlayerTurn =
     status === 'playing' && turn === playerColor && pendingPromotion === null
@@ -733,34 +767,15 @@ export function PuzzlePlayer({ mode, theme, rushMinutes }: PuzzlePlayerProps) {
         </div>
       </div>
 
-      {mode === 'rush' && (
-        <div className="rush-bar">
-          <div className="rush-bar__row">
-            <span className="rush-timer">
-              <Icon name="clock" size={18} />
-              {formatTime(remaining)}
-            </span>
-            <span className="rush-score">
-              <Icon name="zap" size={18} />
-              {rushScore}
-            </span>
-            <span className="rush-strikes" aria-label={`${strikes} de 3 fallos`}>
-              {[0, 1, 2].map((index) => (
-                <span
-                  key={index}
-                  className={`strike${index < strikes ? ' is-lost' : ''}`}
-                />
-              ))}
-            </span>
-          </div>
-          <div className="rush-progress">
-            <span
-              style={{
-                width: `${rushMinutes ? (remaining / (rushMinutes * 60_000)) * 100 : 0}%`,
-              }}
-            />
-          </div>
-        </div>
+      {mode === 'rush' && rushEndsAt && (
+        <RushBar
+          key={rushEndsAt}
+          endsAt={rushEndsAt}
+          minutes={rushMinutes ?? 3}
+          score={rushScore}
+          strikes={strikes}
+          onExpire={finishRush}
+        />
       )}
 
       {mode === 'streak' && (
