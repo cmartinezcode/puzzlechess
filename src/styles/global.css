@@ -1759,7 +1759,8 @@ ol {
 }
 
 .board-shell--coords {
-  padding: var(--board-gutter);
+  /* El gutter se reserva con inset en .cg-wrap y coords absolutas;
+     evitamos padding para no chocar con bugs de aspect-ratio en iOS. */
 }
 
 .board-shell .cg-wrap {
